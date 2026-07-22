@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  marl_container:
+    image: avoid_collision:latest
+    container_name: avoid_collision_container
+    hostname: avoid_collision_container
+    shm_size: '2gb'  
+#    runtime: nvidia
+    environment:
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - NVIDIA_VISIBLE_DEVICES=all
+      - DISPLAY
+    devices:
+      - /dev/dri  # for GPU access
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./src:/MARL/src:rw  # Mount the current directory as readable and writable
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+              
+    stdin_open: true
+    tty: true
+    restart: "no"
+    network_mode: "host"  # Add this line to use the host network
+    command: python3 src/execution.py
